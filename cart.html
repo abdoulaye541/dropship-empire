@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panier - DropShip Empire</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar__logo"><span>🚀</span> DropShip Empire</a>
+      <div class="navbar__links" id="navLinks">
+        <a href="index.html" class="navbar__link">Accueil</a>
+        <a href="shop.html" class="navbar__link">Boutique</a>
+        <a href="shop.html?category=tech" class="navbar__link">Tech</a>
+        <a href="shop.html?category=mode" class="navbar__link">Mode</a>
+        <a href="shop.html?category=maison" class="navbar__link">Maison</a>
+      </div>
+      <div class="navbar__actions">
+        <a href="cart.html" class="navbar__cart">🛒<span class="navbar__cart-count" style="display:none">0</span></a>
+        <button class="navbar__toggle" id="navToggle">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Cart Page -->
+  <section class="cart-page">
+    <div class="container">
+      <h1 class="section-title" style="margin-bottom:var(--space-2xl)">🛒 Mon Panier</h1>
+      <div id="cartContent"></div>
+    </div>
+  </section>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" style="display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,0.7);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:var(--space-xl)">
+    <div class="glass-card" style="max-width:500px;width:100%;padding:var(--space-2xl);max-height:90vh;overflow-y:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-xl)">
+        <h2 style="font-family:var(--font-display);font-size:1.5rem;font-weight:700">Finaliser la commande</h2>
+        <button onclick="closeCheckout()" style="background:none;color:var(--text-primary);font-size:1.5rem;cursor:pointer">✕</button>
+      </div>
+      <form id="checkoutForm" onsubmit="processCheckout(event)">
+        <div style="display:flex;flex-direction:column;gap:var(--space-md)">
+          <div>
+            <label style="display:block;font-weight:500;font-size:0.85rem;margin-bottom:var(--space-xs);color:var(--text-secondary)">Nom complet *</label>
+            <input type="text" required style="width:100%;padding:0.75rem 1rem;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-primary)" placeholder="Jean Dupont">
+          </div>
+          <div>
+            <label style="display:block;font-weight:500;font-size:0.85rem;margin-bottom:var(--space-xs);color:var(--text-secondary)">Email *</label>
+            <input type="email" required style="width:100%;padding:0.75rem 1rem;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-primary)" placeholder="jean@email.com">
+          </div>
+          <div>
+            <label style="display:block;font-weight:500;font-size:0.85rem;margin-bottom:var(--space-xs);color:var(--text-secondary)">Téléphone *</label>
+            <input type="tel" required style="width:100%;padding:0.75rem 1rem;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-primary)" placeholder="+33 6 12 34 56 78">
+          </div>
+          <div>
+            <label style="display:block;font-weight:500;font-size:0.85rem;margin-bottom:var(--space-xs);color:var(--text-secondary)">Adresse de livraison *</label>
+            <input type="text" required style="width:100%;padding:0.75rem 1rem;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-primary)" placeholder="123 Rue de Paris">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md)">
+            <div>
+              <label style="display:block;font-weight:500;font-size:0.85rem;margin-bottom:var(--space-xs);color:var(--text-secondary)">Ville *</label>
+              <input type="text" required style="width:100%;padding:0.75rem 1rem;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-primary)" placeholder="Paris">
+            </div>
+            <div>
+              <label style="display:block;font-weight:500;font-size:0.85rem;margin-bottom:var(--space-xs);color:var(--text-secondary)">Code postal *</label>
+              <input type="text" required style="width:100%;padding:0.75rem 1rem;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-primary)" placeholder="75001">
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-weight:500;font-size:0.85rem;margin-bottom:var(--space-xs);color:var(--text-secondary)">Pays *</label>
+            <select required style="width:100%;padding:0.75rem 1rem;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-primary)">
+              <option value="FR">France</option>
+              <option value="BE">Belgique</option>
+              <option value="CH">Suisse</option>
+              <option value="CA">Canada</option>
+              <option value="MA">Maroc</option>
+              <option value="SN">Sénégal</option>
+              <option value="CI">Côte d'Ivoire</option>
+            </select>
+          </div>
+          <div style="padding:var(--space-md);background:var(--bg-secondary);border-radius:var(--radius-md);margin-top:var(--space-sm)">
+            <div style="display:flex;justify-content:space-between;color:var(--text-secondary);margin-bottom:var(--space-xs)">
+              <span>Sous-total</span>
+              <span id="checkoutSubtotal">0.00€</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;color:var(--text-secondary);margin-bottom:var(--space-xs)">
+              <span>Livraison</span>
+              <span id="checkoutShipping">0.00€</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1.1rem;padding-top:var(--space-sm);border-top:1px solid var(--border-color)">
+              <span>Total</span>
+              <span style="color:var(--accent-secondary)" id="checkoutTotal">0.00€</span>
+            </div>
+          </div>
+          <button type="submit" class="btn btn--primary btn--lg" style="width:100%;margin-top:var(--space-sm)">
+            💳 Confirmer la Commande
+          </button>
+          <p style="text-align:center;color:var(--text-muted);font-size:0.8rem">
+            🔒 Paiement 100% sécurisé • Satisfait ou remboursé
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Success Modal -->
+  <div id="successModal" style="display:none;position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:var(--space-xl)">
+    <div class="glass-card" style="max-width:500px;width:100%;padding:var(--space-3xl);text-align:center">
+      <div style="font-size:4rem;margin-bottom:var(--space-lg)">🎉</div>
+      <h2 style="font-family:var(--font-display);font-size:1.8rem;font-weight:700;margin-bottom:var(--space-md)">Commande Confirmée !</h2>
+      <p style="color:var(--text-secondary);margin-bottom:var(--space-sm)">Votre commande a été enregistrée avec succès.</p>
+      <p style="color:var(--accent-secondary);font-weight:600;font-size:1.1rem;margin-bottom:var(--space-xl)" id="orderIdDisplay"></p>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:var(--space-xl)">Vous recevrez un email de confirmation avec les détails de suivi.</p>
+      <div style="display:flex;gap:var(--space-md);justify-content:center">
+        <a href="shop.html" class="btn btn--primary">Continuer le Shopping</a>
+        <a href="index.html" class="btn btn--secondary">Accueil</a>
+      </div>
+    </div>
+  </div>
+
+  <button class="scroll-top" onclick="scrollToTop()">↑</button>
+
+  <script src="js/products-data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/automation.js"></script>
+  <script src="js/seo-engine.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCart();
+      SEOEngine.inject({
+        title: 'Mon Panier - DropShip Empire',
+        description: 'Votre panier d\'achat DropShip Empire. Finalisez votre commande et profitez de la livraison gratuite dès 50€.'
+      });
+    });
+
+    function renderCart() {
+      const container = document.getElementById('cartContent');
+
+      if (Cart.items.length === 0) {
+        container.innerHTML = `
+          <div class="cart-empty">
+            <div class="cart-empty__icon">🛒</div>
+            <h2 class="cart-empty__title">Votre panier est vide</h2>
+            <p class="cart-empty__desc">Découvrez nos produits tendance et profitez de nos offres exclusives !</p>
+            <a href="shop.html" class="btn btn--primary btn--lg">Explorer la Boutique</a>
+          </div>`;
+        return;
+      }
+
+      const subtotal = Cart.getTotal();
+      const shipping = Automation.calculateShipping(subtotal);
+      const total = subtotal + shipping;
+
+      const itemsHTML = Cart.items.map((item, index) => `
+        <div class="cart-item glass-card">
+          <div class="cart-item__image">
+            <img src="${item.image}" alt="${item.name}">
+          </div>
+          <div>
+            <div class="cart-item__name">${item.name}</div>
+            <div class="cart-item__variant">${item.variant ? item.variant : ''}</div>
+            <div style="display:flex;align-items:center;gap:var(--space-sm);margin-top:var(--space-sm)">
+              <button class="btn btn--sm btn--secondary" onclick="changeCartQty(${index}, -1)" style="padding:4px 10px">−</button>
+              <span style="font-weight:600;min-width:24px;text-align:center">${item.quantity}</span>
+              <button class="btn btn--sm btn--secondary" onclick="changeCartQty(${index}, 1)" style="padding:4px 10px">+</button>
+            </div>
+          </div>
+          <div class="cart-item__price">${(item.price * item.quantity).toFixed(2)}€</div>
+          <button class="cart-item__remove" onclick="removeCartItem(${index})">🗑️</button>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="cart-page__layout">
+          <div class="cart-page__items">${itemsHTML}</div>
+          <div class="cart-summary glass-card">
+            <h3 class="cart-summary__title">Résumé</h3>
+            <div class="cart-summary__row">
+              <span>Sous-total (${Cart.getCount()} articles)</span>
+              <span>${subtotal.toFixed(2)}€</span>
+            </div>
+            <div class="cart-summary__row">
+              <span>Livraison</span>
+              <span style="color:${shipping === 0 ? 'var(--success)' : 'inherit'}">${shipping === 0 ? 'GRATUITE' : shipping.toFixed(2) + '€'}</span>
+            </div>
+            ${subtotal < 50 ? `<div class="cart-summary__row" style="color:var(--warning);font-size:0.85rem">
+              <span>🚚 Plus que ${(50 - subtotal).toFixed(2)}€ pour la livraison gratuite</span>
+            </div>` : ''}
+            <div class="cart-summary__total">
+              <span>Total</span>
+              <span>${total.toFixed(2)}€</span>
+            </div>
+            <button class="btn btn--primary btn--lg cart-summary__checkout" onclick="openCheckout()">
+              💳 Passer la Commande
+            </button>
+            <div style="text-align:center;margin-top:var(--space-md)">
+              <a href="shop.html" style="color:var(--accent-secondary);font-size:0.9rem">← Continuer le shopping</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function changeCartQty(index, delta) {
+      Cart.updateQuantity(index, Cart.items[index].quantity + delta);
+      renderCart();
+    }
+
+    function removeCartItem(index) {
+      Cart.remove(index);
+      renderCart();
+      showToast('Article retiré du panier', 'info');
+    }
+
+    function openCheckout() {
+      const modal = document.getElementById('checkoutModal');
+      modal.style.display = 'flex';
+
+      const subtotal = Cart.getTotal();
+      const shipping = Automation.calculateShipping(subtotal);
+      document.getElementById('checkoutSubtotal').textContent = subtotal.toFixed(2) + '€';
+      document.getElementById('checkoutShipping').textContent = shipping === 0 ? 'GRATUITE' : shipping.toFixed(2) + '€';
+      document.getElementById('checkoutTotal').textContent = (subtotal + shipping).toFixed(2) + '€';
+    }
+
+    function closeCheckout() {
+      document.getElementById('checkoutModal').style.display = 'none';
+    }
+
+    function processCheckout(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const inputs = e.target.querySelectorAll('input, select');
+      const customer = {};
+      inputs.forEach(input => {
+        const label = input.previousElementSibling?.textContent?.replace(' *', '') || '';
+        customer[label] = input.value;
+      });
+
+      const order = Automation.processOrder(customer);
+
+      // Close checkout modal
+      closeCheckout();
+
+      // Show success
+      const successModal = document.getElementById('successModal');
+      successModal.style.display = 'flex';
+      document.getElementById('orderIdDisplay').textContent = `N° de commande : ${order.id}`;
+
+      // Track
+      Automation.trackEvent('purchase', { orderId: order.id, total: order.total });
+    }
+  </script>
+</body>
+</html>

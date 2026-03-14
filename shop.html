@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boutique - DropShip Empire</title>
+  <meta name="description" content="Explorez notre catalogue complet de produits tendance. Tech, mode, maison et sport à prix imbattables.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar__logo">
+        <span>🚀</span> DropShip Empire
+      </a>
+      <div class="navbar__links" id="navLinks">
+        <a href="index.html" class="navbar__link">Accueil</a>
+        <a href="shop.html" class="navbar__link active">Boutique</a>
+        <a href="shop.html?category=tech" class="navbar__link">Tech</a>
+        <a href="shop.html?category=mode" class="navbar__link">Mode</a>
+        <a href="shop.html?category=maison" class="navbar__link">Maison</a>
+      </div>
+      <div class="navbar__actions">
+        <a href="cart.html" class="navbar__cart" id="cartBtn">
+          🛒
+          <span class="navbar__cart-count" style="display:none">0</span>
+        </a>
+        <button class="navbar__toggle" id="navToggle">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Shop Hero -->
+  <div class="shop-hero">
+    <div class="container" style="position:relative;z-index:1">
+      <h1 class="section-title" id="shopTitle">Notre Boutique</h1>
+      <p class="section-subtitle" style="margin:0 auto" id="shopSubtitle">Découvrez notre sélection de produits tendance</p>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="container">
+    <div class="search-bar">
+      <span class="search-bar__icon">🔍</span>
+      <input type="text" class="search-bar__input" id="searchInput" placeholder="Rechercher un produit...">
+    </div>
+  </div>
+
+  <!-- Shop Layout -->
+  <div class="container">
+    <div class="shop__layout">
+      <!-- Sidebar Filters -->
+      <aside class="shop__sidebar glass-card" style="padding:var(--space-xl)">
+        <div class="filter-group">
+          <h3 class="filter-group__title">Catégories</h3>
+          <div id="categoryFilters"></div>
+        </div>
+        <div class="filter-group">
+          <h3 class="filter-group__title">Prix</h3>
+          <div class="filter-group__item" data-price="0-25" onclick="togglePriceFilter(this)">
+            <div class="filter-group__checkbox"></div>
+            <span>Moins de 25€</span>
+          </div>
+          <div class="filter-group__item" data-price="25-50" onclick="togglePriceFilter(this)">
+            <div class="filter-group__checkbox"></div>
+            <span>25€ - 50€</span>
+          </div>
+          <div class="filter-group__item" data-price="50-100" onclick="togglePriceFilter(this)">
+            <div class="filter-group__checkbox"></div>
+            <span>50€ - 100€</span>
+          </div>
+          <div class="filter-group__item" data-price="100+" onclick="togglePriceFilter(this)">
+            <div class="filter-group__checkbox"></div>
+            <span>Plus de 100€</span>
+          </div>
+        </div>
+        <div class="filter-group">
+          <h3 class="filter-group__title">Note</h3>
+          <div class="filter-group__item" data-rating="4" onclick="toggleRatingFilter(this)">
+            <div class="filter-group__checkbox"></div>
+            <span>★★★★ & plus</span>
+          </div>
+          <div class="filter-group__item" data-rating="4.5" onclick="toggleRatingFilter(this)">
+            <div class="filter-group__checkbox"></div>
+            <span>★★★★½ & plus</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Products -->
+      <div>
+        <div class="shop__toolbar">
+          <span class="shop__results" id="resultCount">20 produits</span>
+          <div class="shop__sort">
+            <select id="sortSelect" onchange="filterAndSort()">
+              <option value="popular">Plus populaires</option>
+              <option value="price-asc">Prix croissant</option>
+              <option value="price-desc">Prix décroissant</option>
+              <option value="rating">Mieux notés</option>
+              <option value="newest">Nouveautés</option>
+            </select>
+          </div>
+        </div>
+        <div class="shop__products" id="shopGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer" style="margin-top:var(--space-4xl)">
+    <div class="container">
+      <div class="footer__bottom">
+        <span>© 2026 DropShip Empire. Tous droits réservés.</span>
+        <div class="footer__socials">
+          <a href="#" class="footer__social">📸</a>
+          <a href="#" class="footer__social">🎵</a>
+          <a href="#" class="footer__social">📘</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <button class="scroll-top" onclick="scrollToTop()">↑</button>
+
+  <script src="js/products-data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/automation.js"></script>
+  <script src="js/seo-engine.js"></script>
+  <script>
+    // State
+    let activeCategory = getUrlParam('category') || 'all';
+    let activePriceFilter = null;
+    let activeRatingFilter = null;
+    let searchQuery = '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Render category filters
+      const catHTML = CATEGORIES.map(cat => `
+        <div class="filter-group__item ${cat.id === activeCategory ? 'active' : ''}" 
+             data-category="${cat.id}" onclick="setCategory('${cat.id}')">
+          <div class="filter-group__checkbox"></div>
+          <span>${cat.icon} ${cat.name}</span>
+          <span class="filter-group__count">${cat.count}</span>
+        </div>
+      `).join('');
+      document.getElementById('categoryFilters').innerHTML = catHTML;
+
+      // Search
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value.toLowerCase();
+        filterAndSort();
+      });
+
+      // Update title if category
+      if (activeCategory !== 'all') {
+        const cat = CATEGORIES.find(c => c.id === activeCategory);
+        if (cat) {
+          document.getElementById('shopTitle').textContent = cat.icon + ' ' + cat.name;
+          document.getElementById('shopSubtitle').textContent = `Découvrez nos produits ${cat.name.toLowerCase()}`;
+        }
+      }
+
+      filterAndSort();
+      
+      SEOEngine.inject({
+        title: 'Boutique - DropShip Empire | Tous nos produits',
+        description: 'Explorez notre catalogue complet de produits tendance. Tech, mode, maison et sport à prix imbattables.'
+      });
+    });
+
+    function setCategory(catId) {
+      activeCategory = catId;
+      document.querySelectorAll('[data-category]').forEach(el => {
+        el.classList.toggle('active', el.dataset.category === catId);
+      });
+      const cat = CATEGORIES.find(c => c.id === catId);
+      if (catId === 'all') {
+        document.getElementById('shopTitle').textContent = 'Notre Boutique';
+        document.getElementById('shopSubtitle').textContent = 'Découvrez notre sélection de produits tendance';
+      } else if (cat) {
+        document.getElementById('shopTitle').textContent = cat.icon + ' ' + cat.name;
+        document.getElementById('shopSubtitle').textContent = `Découvrez nos produits ${cat.name.toLowerCase()}`;
+      }
+      filterAndSort();
+    }
+
+    function togglePriceFilter(el) {
+      const wasActive = el.classList.contains('active');
+      document.querySelectorAll('[data-price]').forEach(e => e.classList.remove('active'));
+      if (!wasActive) {
+        el.classList.add('active');
+        activePriceFilter = el.dataset.price;
+      } else {
+        activePriceFilter = null;
+      }
+      filterAndSort();
+    }
+
+    function toggleRatingFilter(el) {
+      const wasActive = el.classList.contains('active');
+      document.querySelectorAll('[data-rating]').forEach(e => e.classList.remove('active'));
+      if (!wasActive) {
+        el.classList.add('active');
+        activeRatingFilter = parseFloat(el.dataset.rating);
+      } else {
+        activeRatingFilter = null;
+      }
+      filterAndSort();
+    }
+
+    function filterAndSort() {
+      let filtered = [...PRODUCTS];
+
+      // Category
+      if (activeCategory !== 'all') {
+        filtered = filtered.filter(p => p.category === activeCategory);
+      }
+
+      // Search
+      if (searchQuery) {
+        filtered = filtered.filter(p => 
+          p.name.toLowerCase().includes(searchQuery) ||
+          p.description.toLowerCase().includes(searchQuery) ||
+          p.category.toLowerCase().includes(searchQuery)
+        );
+      }
+
+      // Price
+      if (activePriceFilter) {
+        if (activePriceFilter === '0-25') filtered = filtered.filter(p => p.price < 25);
+        else if (activePriceFilter === '25-50') filtered = filtered.filter(p => p.price >= 25 && p.price < 50);
+        else if (activePriceFilter === '50-100') filtered = filtered.filter(p => p.price >= 50 && p.price < 100);
+        else if (activePriceFilter === '100+') filtered = filtered.filter(p => p.price >= 100);
+      }
+
+      // Rating
+      if (activeRatingFilter) {
+        filtered = filtered.filter(p => p.rating >= activeRatingFilter);
+      }
+
+      // Sort
+      const sort = document.getElementById('sortSelect').value;
+      switch (sort) {
+        case 'price-asc': filtered.sort((a, b) => a.price - b.price); break;
+        case 'price-desc': filtered.sort((a, b) => b.price - a.price); break;
+        case 'rating': filtered.sort((a, b) => b.rating - a.rating); break;
+        case 'newest': filtered.sort((a, b) => (b.badge === 'new' ? 1 : 0) - (a.badge === 'new' ? 1 : 0)); break;
+        default: filtered.sort((a, b) => b.sold - a.sold); break;
+      }
+
+      // Render
+      document.getElementById('shopGrid').innerHTML = filtered.length > 0
+        ? filtered.map(renderProductCard).join('')
+        : '<div style="grid-column:1/-1;text-align:center;padding:var(--space-4xl);color:var(--text-muted)"><p style="font-size:3rem;margin-bottom:var(--space-md)">🔍</p><p>Aucun produit trouvé</p></div>';
+      
+      document.getElementById('resultCount').textContent = `${filtered.length} produit${filtered.length > 1 ? 's' : ''}`;
+      
+      setTimeout(initScrollAnimations, 50);
+    }
+  </script>
+</body>
+</html>
